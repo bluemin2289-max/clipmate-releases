@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f1f1ef" />
+  <title>Uniclip: 복사는 여기서, 붙여넣기는 어디서나</title>
+  <meta name="description" content="노트북에서 복사한 것이 다른 컴퓨터에 바로. 맥과 윈도우를 잇는 유니버셜 클립보드." />
+  <meta property="og:title" content="Uniclip: 복사는 여기서, 붙여넣기는 어디서나" />
+  <meta property="og:description" content="맥과 윈도우를 잇는 유니버셜 클립보드." />
+  <meta property="og:image" content="assets/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Text and display: Pretendard (Korean + Latin). Readouts: JetBrains Mono. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.11/dist/lenis.css" />
+  <link rel="preload" as="image" href="assets/hero-laptop.webp" fetchpriority="high" />
+
+  <style>
+    /* ---------------------------------------------------------------
+       Look. One accent (electric blue, taken from the logo mark), a
+       paper ground matched to the studio backdrop of the renders, and
+       ink sections where the dark renders sit.
+       --------------------------------------------------------------- */
+    :root {
+      --ground: #f1f1ef;
+      --ground-2: #e8e8e5;
+      --ink: #141416;
+      --ink-2: #0a0b0e;
+      --text: #1b1b1f;
+      --muted: #6c6c72;
+      --line: rgb(20 20 22 / 0.1);
+      --accent: #0b4dff;
+      --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html, body { background: var(--ground); }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; color: var(--text); font-family: var(--font);
+      font-size: clamp(1rem, 1.05vw, 1.0625rem); line-height: 1.6; letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased; overflow-x: clip;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    ::selection { background: var(--accent); color: #fff; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { width: min(1200px, 100% - 2 * clamp(20px, 5vw, 64px)); margin-inline: auto; }
+    .eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+    .h-display { font-weight: 700; font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: 1.02; letter-spacing: -0.04em; margin: 0; }
+    .h-section { font-weight: 700; font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -0.035em; margin: 0; }
+    .lead { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.5; color: var(--muted); letter-spacing: -0.015em; margin: 0; }
+    .accent { color: var(--accent); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+      border-radius: 999px; padding: 12px 22px; font: 600 0.9375rem/1 var(--font); letter-spacing: -0.01em;
+      background: var(--accent); color: #fff; text-decoration: none;
+      transition: transform 200ms var(--ease-pop), background-color 200ms;
+    }
+    .pill:hover { transform: scale(1.04); background: #003be6; }
+    .pill--ghost { background: transparent; color: var(--accent); padding-inline: 4px; }
+    .pill--ghost:hover { background: transparent; transform: none; text-decoration: underline; }
+
+    /* ---------- Header ---------- */
+    .header {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      background: rgb(241 241 239 / 0.72); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: -0.03em; font-size: 1.125rem; }
+    .brand img { width: 24px; height: 24px; }
+    .nav { display: flex; align-items: center; gap: 28px; }
+    .nav a:not(.pill) { text-decoration: none; font-size: 0.875rem; color: var(--muted); transition: color 200ms; }
+    .nav a:not(.pill):hover { color: var(--text); }
+    .nav .pill { padding: 9px 16px; font-size: 0.8125rem; }
+    @media (max-width: 767px) { .nav a:not(.pill) { display: none; } }
+
+    /* ---------- Hero: a pinned, layered stage ---------- */
+    .stage { position: relative; }
+    .stage__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .hero { height: 420svh; }
+    .hero__bg {
+      position: absolute; inset: 0;
+      /* Lit centre, and edges that land on the page ground so the stage hands off with no seam. */
+      background: radial-gradient(70% 60% at 50% 62%, #f8f8f7 0%, #f1f1ef 70%);
+    }
+    .layer { position: absolute; inset: 0; will-change: transform; }
+    /* One crop for both cut-outs, or they drift apart at some viewport. */
+    .layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 62%; }
+    .hero__copy {
+      position: absolute; inset: 0 0 auto 0; padding-top: calc(56px + clamp(28px, 6vh, 72px));
+      text-align: center; will-change: transform, opacity;
+    }
+    .hero__copy .lead { margin-top: 18px; }
+    .hero__copy .eyebrow { display: block; margin-bottom: 18px; }
+    .hero__line2 {
+      position: absolute; left: 0; right: 0; top: calc(56px + clamp(20px, 4vh, 48px)); text-align: center;
+      opacity: 0; will-change: transform, opacity;
+    }
+    .hero__readout {
+      position: absolute; right: clamp(20px, 5vw, 64px); bottom: clamp(24px, 6vh, 56px);
+      font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); text-align: right; line-height: 1.9; opacity: 0; font-variant-numeric: tabular-nums;
+    }
+    .hero__readout b { color: var(--accent); font-weight: 500; }
+    .hero__hint {
+      position: absolute; left: 50%; bottom: clamp(20px, 5vh, 44px); transform: translateX(-50%);
+      font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    }
+    .hero__hint span { display: inline-block; animation: nudge 1.6s var(--ease-out) infinite; }
+    @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+    @media (max-width: 767px) {
+      /* No portrait cut yet: show the landscape render at twice the screen width, anchored
+         on the laptop, instead of a cover crop that cuts it off. Both layers share this rule,
+         so they stay registered. */
+      .layer img {
+        inset: auto; top: auto; bottom: 14svh; left: 50%;
+        width: 200%; max-width: none; height: auto; transform: translateX(-52%); object-fit: initial;
+      }
+      .hero__readout { left: 20px; right: 20px; text-align: center; bottom: 16px; }
+    }
+
+    /* ---------- Sections ---------- */
+    section.block { padding-block: clamp(96px, 14vw, 180px); }
+    .center { text-align: center; }
+    .center .lead { max-width: 34rem; margin: 20px auto 0; }
+    .frame { border-radius: 28px; overflow: hidden; background: var(--ground-2); }
+    .frame img { width: 100%; height: 100%; object-fit: cover; }
+    .devices { margin-top: clamp(48px, 7vw, 88px); aspect-ratio: 16 / 9; }
+    .devices img { transform-origin: 50% 60%; will-change: transform; }
+
+    .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+    .split .lead { margin-top: 20px; }
+    .keys { aspect-ratio: 4 / 3; }
+    .keys img { object-position: 45% 55%; }
+    .kbd {
+      display: inline-flex; gap: 8px; margin-top: 28px; font-family: var(--mono); font-size: 0.875rem; color: var(--text);
+    }
+    .kbd kbd {
+      font: inherit; padding: 6px 12px; border-radius: 6px; background: #fff;
+      box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08), 0 0 0 1px var(--line);
+    }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+    /* ---------- Bento ---------- */
+    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: clamp(48px, 7vw, 80px); }
+    .tile {
+      position: relative; border-radius: 28px; overflow: hidden; background: #fff;
+      display: flex; flex-direction: column; min-height: 520px;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .tile__text { padding: 36px 36px 0; position: relative; z-index: 1; }
+    .tile h3 { margin: 10px 0 0; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
+    .tile p { margin: 10px 0 0; color: var(--muted); max-width: 26rem; }
+    .tile__img { flex: 1; position: relative; min-height: 240px; }
+    .tile__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tile--dark { background: #000; box-shadow: none; color: #f2f2f2; }
+    .tile--dark p { color: #9a9aa2; }
+    .tile--dark .eyebrow { color: #6f9bff; }
+    .span-4 { grid-column: span 4; } .span-3 { grid-column: span 3; } .span-2 { grid-column: span 2; } .span-6 { grid-column: span 6; }
+    .tile--wide { min-height: 420px; flex-direction: row; }
+    .tile--wide .tile__text { padding: 48px; align-self: center; flex: 0 0 42%; }
+    .stat { display: block; margin-top: 8px; font-size: clamp(4rem, 8vw, 7rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+    .stat small { font-size: 0.35em; letter-spacing: -0.02em; font-weight: 600; margin-left: 4px; color: #9a9aa2; }
+    @media (max-width: 860px) {
+      .span-4, .span-3, .span-2, .span-6 { grid-column: span 6; }
+      .tile { min-height: 460px; }
+      .tile--wide { flex-direction: column; }
+      .tile--wide .tile__text { padding: 36px 36px 0; flex: none; align-self: stretch; }
+    }
+
+    /* ---------- Waitlist ---------- */
+    .waitlist { background: var(--ground); }
+    .waitlist__img { margin-top: clamp(40px, 6vw, 72px); aspect-ratio: 16 / 7; }
+    .waitlist__img img { object-position: 50% 72%; }
+    .form { display: flex; gap: 10px; justify-content: center; margin-top: 36px; flex-wrap: wrap; }
+    .form input {
+      width: min(360px, 100%); padding: 13px 20px; border-radius: 999px; border: 0; background: #fff;
+      font: 500 1rem/1.2 var(--font); color: var(--text); box-shadow: inset 0 0 0 1px var(--line);
+      transition: box-shadow 200ms;
+    }
+    .form input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+    .form input:user-invalid { box-shadow: inset 0 0 0 2px #e5484d; }
+    .form__status { min-height: 1.6em; margin-top: 14px; font-size: 0.9375rem; color: var(--muted); }
+    .pill__size { font-weight: 500; opacity: 0.7; font-size: 0.8125rem; }
+
+    /* First-run guide: quiet, left-aligned steps in one neutral card. */
+    .guide {
+      max-width: 34rem; margin: 28px auto 0; padding: 24px 28px; border-radius: 28px; background: #fff;
+      box-shadow: inset 0 0 0 1px var(--line); text-align: left;
+    }
+    .guide__title { margin: 0 0 8px; font-weight: 700; letter-spacing: -0.02em; }
+    .guide__item { border-top: 1px solid var(--line); }
+    .guide__item summary {
+      cursor: pointer; padding: 12px 0; font-weight: 600; list-style: none;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .guide__item summary::-webkit-details-marker { display: none; }
+    .guide__item summary::after { content: '+'; color: var(--muted); font-weight: 400; transition: transform 250ms var(--ease-out); }
+    .guide__item[open] summary::after { transform: rotate(45deg); }
+    .guide__item ol { margin: 0 0 14px; padding-left: 1.25em; color: var(--muted); font-size: 0.9375rem; }
+    .guide__item li + li { margin-top: 6px; }
+    .guide__more { display: inline-block; margin-top: 12px; font-size: 0.875rem; color: var(--accent); text-decoration: none; }
+    .guide__more:hover { text-decoration: underline; }
+
+    /* ---------- Footer ---------- */
+    .footer { border-top: 1px solid var(--line); padding-block: 32px; font-size: 0.8125rem; color: var(--muted); }
+    .footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; align-items: center; }
+
+    /* ---------- Reveals: visible without JS ---------- */
+    .js [data-reveal] {
+      opacity: 0; transform: translate3d(0, 24px, 0);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 70ms);
+    }
+    .js [data-reveal].is-in { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+      .hero__hint span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="#top" data-link aria-label="Uniclip, 맨 위로">
+        <img src="assets/logo-mark.png" alt="" width="24" height="24" />
+        <span data-text="brand.name"></span>
+      </a>
+      <nav class="nav" aria-label="주요 메뉴">
+        <a href="#how" data-link>작동 방식</a>
+        <a href="#features" data-link>기능</a>
+        <a href="#download" data-link class="pill" data-text="brand.cta"></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero: the one scroll moment. -->
+    <section id="top" class="stage hero" aria-label="복사한 클립이 노트북에서 떠오르는 장면">
+      <div class="stage__pin">
+        <div class="hero__bg"></div>
+
+        <div class="hero__copy" data-hero="copy">
+          <span class="eyebrow" data-text="hero.eyebrow"></span>
+          <h1 class="h-display" data-html="hero.title"></h1>
+          <p class="lead" data-text="hero.sub"></p>
+        </div>
+
+        <div class="layer" data-layer="laptop">
+          <img src="assets/hero-laptop.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
+        </div>
+
+        <div class="hero__line2" data-hero="line2">
+          <h2 class="h-section" data-html="hero.line2"></h2>
+        </div>
+
+        <div class="layer" data-layer="card">
+          <img src="assets/hero-card.webp" alt="" aria-hidden="true" decoding="async" />
+        </div>
+
+        <div class="hero__readout" data-hero="readout" aria-hidden="true">
+          <div>클립 <b data-hero="clips">0</b>개 · 종단 간 암호화</div>
+          <div>전송 <b data-hero="ms">대기</b></div>
+        </div>
+        <div class="hero__hint" data-hero="hint" aria-hidden="true">스크롤 <span>↓</span></div>
+      </div>
+    </section>
+
+    <!-- 2. Across devices. -->
+    <section id="how" class="block" aria-labelledby="how-title" style="padding-top:clamp(48px, 8vw, 112px)">
+      <div class="wrap center">
+        <p class="eyebrow" data-reveal data-text="how.eyebrow"></p>
+        <h2 id="how-title" class="h-section" data-reveal style="--i:1; margin-top:14px" data-html="how.title"></h2>
+        <p class="lead" data-reveal style="--i:2" data-text="how.body"></p>
+        <div class="frame devices" data-reveal style="--i:3">
+          <img src="assets/two-devices.webp" alt="노트북에서 복사한 유리 카드가 옆 모니터로 넘어가는 장면" loading="lazy" decoding="async" width="1344" height="756" data-devices />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. No new habits. -->
+    <section class="block" aria-labelledby="keys-title" style="padding-top:0">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow" data-reveal data-text="keys.eyebrow"></p>
+          <h2 id="keys-title" class="h-section" data-reveal style="--i:1; margin-top:14px" data-html="keys.title"></h2>
+          <p class="lead" data-reveal style="--i:2" data-text="keys.body"></p>
+          <div class="kbd" data-reveal style="--i:3" aria-label="단축키 Ctrl+C, Ctrl+V"><kbd>Ctrl</kbd><kbd>C</kbd><span aria-hidden="true">→</span><kbd>Ctrl</kbd><kbd>V</kbd></div>
+        </div>
+        <div class="frame keys" data-reveal style="--i:2">
+          <img src="assets/keyboard.webp" alt="키보드의 키 하나를 누르자 파란 빛이 번지는 클로즈업" loading="lazy" decoding="async" width="1344" height="756" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Features. -->
+    <section id="features" class="block" aria-labelledby="features-title" style="padding-top:0">
+      <div class="wrap">
+        <div class="center">
+          <p class="eyebrow" data-reveal data-text="features.eyebrow"></p>
+          <h2 id="features-title" class="h-section" data-reveal style="--i:1; margin-top:14px" data-html="features.title"></h2>
+        </div>
+        <div class="bento" data-bento></div>
+      </div>
+    </section>
+
+    <!-- 5. Waitlist. -->
+    <section id="download" class="block waitlist" aria-labelledby="download-title" style="padding-top:0">
+      <div class="wrap center">
+        <p class="eyebrow" data-reveal data-text="download.eyebrow"></p>
+        <h2 id="download-title" class="h-display" data-reveal style="--i:1; margin-top:14px" data-html="download.title"></h2>
+        <p class="lead" data-reveal style="--i:2" data-text="download.body"></p>
+        <div class="form" data-reveal style="--i:3" data-downloads></div>
+        <p class="form__status" data-text="download.note"></p>
+        <div class="guide" data-reveal style="--i:4" data-guide></div>
+        <div class="frame waitlist__img" data-reveal style="--i:4">
+          <img src="assets/laptop-closed.webp" alt="흰 배경 위에 닫힌 채 놓인 노트북" loading="lazy" decoding="async" width="1344" height="756" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span class="brand" style="font-size:0.9375rem"><img src="assets/logo-mark.png" alt="" width="20" height="20" style="width:20px;height:20px" /><span data-text="brand.name"></span></span>
+      <span data-text="footer.note"></span>
+      <a href="#top" data-link style="text-decoration:none">맨 위로 ↑</a>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lenis@1.3.11/dist/lenis.min.js"></script>
+  <script>
+  /* =================================================================
+     CONTENT: every word on the page. Uniclip is a placeholder name.
+     Claims are matched to clipmate v0.1.0: text only, P2P over iroh
+     (encrypted QUIC between devices), friends joined by invite code,
+     clipboard checked every 0.4s. Re-check them when the app changes.
+     ================================================================= */
+  const CONTENT = {
+    brand: { name: 'Uniclip', cta: '다운로드' },
+    hero: {
+      eyebrow: 'Universal clipboard · Mac & Windows',
+      title: '복사는 여기서.<br>붙여넣기는 <span class="accent">어디서나</span>.',
+      sub: '노트북에서 복사한 것이, 다른 컴퓨터에 바로 있어요.',
+      line2: 'Ctrl+C 한 번이면,<br>벌써 <span class="accent">저쪽 화면</span>에.',
+    },
+    how: {
+      eyebrow: '작동 방식',
+      title: '한 기기에서 복사.<br>다른 기기에서 붙여넣기.',
+      body: '초대 코드로 연결한 컴퓨터끼리 클립보드를 나눠 써요. 내 컴퓨터끼리도, 친구의 컴퓨터와도. 메신저로 나에게 보내기는 이제 그만.',
+    },
+    keys: {
+      eyebrow: '익숙한 그대로',
+      title: '새로 배울 건<br>없어요.',
+      body: '평소처럼 복사하고 붙여넣으면 끝. 앱을 한 번 설치해 두면, 나머지는 알아서 해요.',
+    },
+    features: {
+      eyebrow: '기능',
+      title: '작은 클립보드에<br>필요한 건 다 담았어요.',
+      tiles: [
+        { span: 'span-4', img: 'sync', eyebrow: '실시간 동기화', title: '모든 컴퓨터가 하나의 클립보드로.', body: '회사 노트북, 집 데스크톱, 친구의 윈도우 PC까지. 맥과 윈도우가 한 클립보드를 써요.', alt: '노트북 두 대와 모니터 한 대가 파란 빛줄기로 연결된 모습' },
+        { span: 'span-2', img: 'history', eyebrow: '초대 코드', title: '가입 없이 코드 하나로.', body: '친구의 초대 코드를 넣고, 상대가 수락하면 연결 끝.', alt: '유리 카드 여러 장이 층층이 쌓인 모습' },
+        { span: 'span-3', img: 'secure', dark: true, eyebrow: '종단 간 암호화', title: '주고받는 기기만 읽을 수 있어요.', body: '기기끼리 암호화된 연결로 직접 주고받아요. 중간에 거치는 서버도 내용을 볼 수 없어요.', alt: '유리 구 안에 자물쇠가 달린 카드가 들어 있는 모습' },
+        { span: 'span-3', img: 'speed', dark: true, eyebrow: '속도', title: '복사하면 거의 바로.', body: '보내기 버튼이 따로 없어요. 복사하는 순간 연결된 컴퓨터로 출발해요.', alt: '유리 카드가 파란 빛 꼬리를 남기며 빠르게 날아가는 모습' },
+        { span: 'span-6', img: 'glass-macro', wide: true, eyebrow: '무엇이든', title: '텍스트, 링크, 코드.', body: '글자로 된 거라면 무엇이든, 한글도 그대로 옮겨요.', alt: '유리 카드 모서리에 빛이 맺힌 확대 사진' },
+      ],
+    },
+    download: {
+      eyebrow: '지금 받기',
+      title: '맥과 윈도우에서<br>바로 써 보세요.',
+      body: '쓰는 컴퓨터마다 설치하고, 초대 코드로 서로 연결하세요.',
+      note: '무료 · 맥 (Apple 칩 · 인텔) · 윈도우 10 이상',
+      /* Installers live in a separate public repo (the code repo stays private).
+         "latest/download/<fixed name>" always serves the newest release. */
+      page: 'https://github.com/bluemin2289-max/clipmate-releases/releases/latest',
+      pageLabel: '모든 버전과 변경 사항 보기',
+      buttons: [
+        { os: 'mac', label: '맥용 다운로드', size: '9.8MB', url: 'https://github.com/bluemin2289-max/clipmate-releases/releases/latest/download/clipmate-mac.dmg' },
+        { os: 'win', label: '윈도우용 다운로드', size: '3.7MB', url: 'https://github.com/bluemin2289-max/clipmate-releases/releases/latest/download/clipmate-windows-setup.exe' },
+      ],
+      /* The app is not signed yet, so both systems warn on first run. */
+      guide: {
+        title: '처음 실행할 때 경고가 뜨나요?',
+        mac: {
+          name: '맥',
+          steps: [
+            '다운로드한 clipmate-mac.dmg를 열고 clipmate를 응용 프로그램 폴더로 끌어다 놓아요.',
+            'clipmate를 실행하면 경고가 떠요. 「완료」를 눌러 닫아요.',
+            '시스템 설정 → 개인정보 보호 및 보안으로 가서, 아래쪽의 「그래도 열기」를 눌러요.',
+            '다시 묻는 창에서 「열기」를 누르면 끝. 다음부터는 바로 열려요.',
+          ],
+        },
+        win: {
+          name: '윈도우',
+          steps: [
+            'clipmate-windows-setup.exe를 실행해요.',
+            '「Windows의 PC 보호」 창이 뜨면 「추가 정보」를 눌러요.',
+            '「실행」을 누르고 설치를 마쳐요.',
+          ],
+        },
+      },
+    },
+    footer: { note: '© 2026 Uniclip · 이미지는 컨셉용으로 생성했어요' },
+  };
+
+  /* ---------- Fill the page from CONTENT ---------- */
+  const get = (path) => path.split('.').reduce((o, k) => o?.[k], CONTENT);
+  document.querySelectorAll('[data-text]').forEach((el) => (el.textContent = get(el.dataset.text)));
+  document.querySelectorAll('[data-html]').forEach((el) => (el.innerHTML = get(el.dataset.html)));
+  document.querySelector('[data-bento]').innerHTML = CONTENT.features.tiles
+    .map((t, i) => `
+      <article class="tile ${t.span}${t.dark ? ' tile--dark' : ''}${t.wide ? ' tile--wide' : ''}" data-reveal style="--i:${i % 3}">
+        <div class="tile__text">
+          <p class="eyebrow">${t.eyebrow}</p>
+          ${t.stat ? `<span class="stat" data-stat="${t.stat}">0.0<small>${t.unit}</small></span>` : `<h3>${t.title}</h3>`}
+          <p>${t.body}</p>
+        </div>
+        <div class="tile__img"><img src="assets/${t.img}.webp" alt="${t.alt}" loading="lazy" decoding="async" width="1344" height="756" /></div>
+      </article>`)
+    .join('');
+
+  /* ---------- Engine: one rAF loop, Lenis first ---------- */
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const range = (v, a, b) => clamp((v - a) / (b - a));
+  const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+  const smoothstep = (t) => t * t * (3 - 2 * t);
+  function pinProgress(el) {
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    return { p: clamp(-rect.top / Math.max(1, rect.height - vh)), rect, vh };
+  }
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lenis = !reduced && window.Lenis ? new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9 }) : null;
+  const subscribers = new Set();
+  const onFrame = (fn) => subscribers.add(fn);
+  (function loop(time) {
+    lenis?.raf(time);
+    subscribers.forEach((fn) => fn(time));
+    requestAnimationFrame(loop);
+  })(0);
+
+  function drive(section, render) {
+    let last = -1;
+    onFrame(() => {
+      const { p, rect, vh } = pinProgress(section);
+      if (rect.bottom < 0 || rect.top > vh) return;
+      if (Math.abs(p - last) < 0.00005) return;
+      last = p;
+      render(p, rect, vh);
+    });
+  }
+
+  document.querySelectorAll('a[data-link]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const hash = a.getAttribute('href');
+      e.preventDefault();
+      const target = hash === '#top' ? 0 : document.querySelector(hash);
+      if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+      else if (typeof target === 'number') window.scrollTo({ top: 0 });
+      else target.scrollIntoView();
+    }),
+  );
+
+  /* ---------- Hero choreography ----------
+     0.00–0.30  the headline holds, then lifts away
+     0.00–0.40  the laptop settles from a slight push-in
+     0.18–0.55  the glass card rises out of the screen (the copy)
+     0.42–0.56  readout: one clip, encrypted, sending → done
+     0.50–0.62  second line arrives; leaves 0.80–0.88
+     0.78–1.00  the card flies off to the right (the paste, somewhere else)
+                and the laptop shrinks back and fades onto the ground, so the
+                stage unpins onto an empty page of the same colour         */
+  const hero = document.querySelector('#top');
+  const H = Object.fromEntries([...hero.querySelectorAll('[data-hero]')].map((el) => [el.dataset.hero, el]));
+  const L = Object.fromEntries([...hero.querySelectorAll('[data-layer]')].map((el) => [el.dataset.layer, el]));
+
+  drive(hero, (p) => {
+    const settle = easeOutCubic(range(p, 0, 0.4));
+    const exit = smoothstep(range(p, 0.78, 1));
+
+    // Headline.
+    const out1 = easeOutCubic(range(p, 0.12, 0.3));
+    H.copy.style.opacity = String(1 - out1);
+    H.copy.style.transform = `translate3d(0, ${-out1 * 8}vh, 0)`;
+    H.hint.style.opacity = String(1 - range(p, 0.02, 0.08));
+
+    // Laptop: near-still, settles, then sinks on the exit.
+    L.laptop.style.transform = `translate3d(0, ${lerp(4, 0, settle) + exit * 6}vh, 0) scale(${lerp(1.08, 1, settle) * lerp(1, 0.82, exit)})`;
+    // Fades to a ghost, never to nothing, so the last pinned screen is never blank.
+    L.laptop.style.opacity = String(1 - range(p, 0.84, 1) * 0.8);
+
+    // Card: hidden in the screen, rises (stopping short of the second line), then flies right.
+    const rise = easeOutCubic(range(p, 0.18, 0.55));
+    const cy = lerp(9, -1, rise) - exit * 18;
+    const cx = exit * 70;
+    const cs = lerp(0.86, 1.06, rise) * lerp(1, 0.8, exit);
+    L.card.style.transform = `translate3d(${cx}vw, ${cy}vh, 0) scale(${cs}) rotate(${exit * 6}deg)`;
+    L.card.style.opacity = String(clamp(rise * 2.2) * (1 - range(p, 0.94, 1)));
+    L.card.style.filter = `drop-shadow(0 ${lerp(0, 30, rise)}px ${lerp(0, 50, rise)}px rgb(11 77 255 / ${0.22 * rise}))`;
+
+    // Second line.
+    const in2 = easeOutCubic(range(p, 0.5, 0.62));
+    const out2 = range(p, 0.8, 0.88);
+    H.line2.style.opacity = String(in2 * (1 - out2));
+    H.line2.style.transform = `translate3d(0, ${lerp(4, 0, in2) - out2 * 4}vh, 0)`;
+
+    // Readout.
+    H.readout.style.opacity = String(range(p, 0.42, 0.5) * (1 - range(p, 0.86, 0.92)));
+    H.clips.textContent = p > 0.42 ? '1' : '0';
+    H.ms.textContent = p > 0.56 ? '완료' : '중…';
+  });
+
+  /* ---------- Two devices: a slow push-in while it passes ---------- */
+  const devImg = document.querySelector('[data-devices]');
+  onFrame(() => {
+    const r = devImg.parentElement.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (r.bottom < 0 || r.top > vh) return;
+    const t = clamp((vh - r.top) / (vh + r.height));
+    devImg.style.transform = `scale(${lerp(1.12, 1, easeOutCubic(t))})`;
+  });
+
+  /* ---------- Reveals ---------- */
+  const stats = [];
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+        const stat = e.target.querySelector('[data-stat]');
+        if (stat) stats.push({ el: stat, to: parseFloat(stat.dataset.stat), t0: performance.now() });
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  setTimeout(() => document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight) el.classList.add('is-in');
+  }), 2000);
+
+  // A stat tile (if one is added back) counts up once when it arrives.
+  onFrame((now) => {
+    for (const s of stats) {
+      const k = reduced ? 1 : easeOutCubic(clamp((now - s.t0) / 1200));
+      s.el.firstChild.textContent = (s.to * k).toFixed(1);
+    }
+  });
+
+  /* ---------- Download: the visitor's own OS gets the solid button ---------- */
+  const ua = navigator.userAgent;
+  const myOs = /Win/i.test(ua) ? 'win' : /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : null;
+  const dl = CONTENT.download;
+  const ordered = [...dl.buttons].sort((a, b) => (b.os === myOs) - (a.os === myOs));
+  document.querySelector('[data-downloads]').innerHTML = ordered
+    .map((b, i) => `<a class="pill${myOs && i > 0 ? ' pill--ghost' : ''}" href="${b.url}" download data-os="${b.os}">${b.label} ↓ <span class="pill__size">${b.size}</span></a>`)
+    .join('');
+
+  // First-run guide: the visitor's own system opens first.
+  const g = dl.guide;
+  const guideOrder = myOs === 'win' ? ['win', 'mac'] : ['mac', 'win'];
+  document.querySelector('[data-guide]').innerHTML = `
+    <p class="guide__title">${g.title}</p>
+    ${guideOrder
+      .map((os, i) => `
+        <details class="guide__item"${i === 0 ? ' open' : ''}>
+          <summary>${g[os].name}</summary>
+          <ol>${g[os].steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+        </details>`)
+      .join('')}
+    <a class="guide__more" href="${dl.page}" target="_blank" rel="noopener">${dl.pageLabel} →</a>`;
+  </script>
+</body>
+</html>
