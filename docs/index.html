@@ -345,7 +345,7 @@
   <script>
   /* =================================================================
      CONTENT: every word on the page. Uniclip is a placeholder name.
-     Claims are matched to clipmate v0.1.0: text only, P2P over iroh
+     Claims are matched to clipmate v0.2.0: text + files, shortcuts, history picker, P2P over iroh
      (encrypted QUIC between devices), friends joined by invite code,
      clipboard checked every 0.4s. Re-check them when the app changes.
      ================================================================= */
@@ -365,17 +365,17 @@
     keys: {
       eyebrow: '익숙한 그대로',
       title: '새로 배울 건<br>없어요.',
-      body: '평소처럼 복사하고 붙여넣으면 끝. 앱을 한 번 설치해 두면, 나머지는 알아서 해요.',
+      body: '평소처럼 복사하고 붙여넣으면 끝. 창을 닫아도 메뉴바·트레이에서 조용히 계속 일해요.',
     },
     features: {
       eyebrow: '기능',
       title: '작은 클립보드에<br>필요한 건 다 담았어요.',
       tiles: [
-        { span: 'span-4', img: 'sync', eyebrow: '실시간 동기화', title: '모든 컴퓨터가 하나의 클립보드로.', body: '회사 노트북, 집 데스크톱, 친구의 윈도우 PC까지. 맥과 윈도우가 한 클립보드를 써요.', alt: '노트북 두 대와 모니터 한 대가 파란 빛줄기로 연결된 모습' },
-        { span: 'span-2', img: 'history', eyebrow: '초대 코드', title: '가입 없이 코드 하나로.', body: '친구의 초대 코드를 넣고, 상대가 수락하면 연결 끝.', alt: '유리 카드 여러 장이 층층이 쌓인 모습' },
-        { span: 'span-3', img: 'secure', dark: true, eyebrow: '종단 간 암호화', title: '주고받는 기기만 읽을 수 있어요.', body: '기기끼리 암호화된 연결로 직접 주고받아요. 중간에 거치는 서버도 내용을 볼 수 없어요.', alt: '유리 구 안에 자물쇠가 달린 카드가 들어 있는 모습' },
-        { span: 'span-3', img: 'speed', dark: true, eyebrow: '속도', title: '복사하면 거의 바로.', body: '보내기 버튼이 따로 없어요. 복사하는 순간 연결된 컴퓨터로 출발해요.', alt: '유리 카드가 파란 빛 꼬리를 남기며 빠르게 날아가는 모습' },
-        { span: 'span-6', img: 'glass-macro', wide: true, eyebrow: '무엇이든', title: '텍스트, 링크, 코드.', body: '글자로 된 거라면 무엇이든, 한글도 그대로 옮겨요.', alt: '유리 카드 모서리에 빛이 맺힌 확대 사진' },
+        { span: 'span-4', img: 'sync', eyebrow: '실시간 동기화', title: '모든 컴퓨터가 하나의 클립보드로.', body: '맥에서 복사하면 친구의 윈도우 PC에도 바로. 공유를 잠깐 끄고 싶을 땐 스위치 하나면 돼요.', alt: '노트북 두 대와 모니터 한 대가 파란 빛줄기로 연결된 모습' },
+        { span: 'span-2', img: 'history', eyebrow: '클립보드 기록', title: '아까 복사한 것도 다시.', body: '⌘⌥V(윈도우 Ctrl+Alt+V)를 누르면 유리처럼 떠오르는 목록. 키보드나 마우스로 고르면 바로 복사돼요.', alt: '유리 카드 여러 장이 층층이 쌓인 모습' },
+        { span: 'span-3', img: 'secure', dark: true, eyebrow: '종단 간 암호화', title: '주고받는 기기만 읽을 수 있어요.', body: '초대 코드로 연결한 친구끼리만, 암호화된 연결로 직접 주고받아요. 중간에 거치는 서버도 내용을 볼 수 없어요.', alt: '유리 구 안에 자물쇠가 달린 카드가 들어 있는 모습' },
+        { span: 'span-3', img: 'speed', dark: true, eyebrow: '단축키 보내기', title: '키 하나로 바로 보내기.', body: '⌘⌥S(윈도우 Ctrl+Alt+S)를 누르면 지금 복사한 글이나 파일이 친구에게 출발해요. 단축키는 원하는 대로 바꿀 수 있어요.', alt: '유리 카드가 파란 빛 꼬리를 남기며 빠르게 날아가는 모습' },
+        { span: 'span-6', img: 'glass-macro', wide: true, eyebrow: '파일 전송', title: '글자도, 파일도.', body: '파일을 창에 끌어다 놓거나, Finder·탐색기에서 우클릭 → 「clipmate로 보내기」. 친구의 다운로드 폴더에 바로 도착해요. 한글도 그대로.', alt: '유리 카드 모서리에 빛이 맺힌 확대 사진' },
       ],
     },
     download: {
