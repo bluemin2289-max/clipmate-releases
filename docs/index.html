@@ -5,11 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f1f1ef" />
-  <title>Uniclip: 복사는 여기서, 붙여넣기는 어디서나</title>
-  <meta name="description" content="노트북에서 복사한 것이 다른 컴퓨터에 바로. 맥과 윈도우를 잇는 유니버셜 클립보드." />
-  <meta property="og:title" content="Uniclip: 복사는 여기서, 붙여넣기는 어디서나" />
+  <title>clipmate: 복사는 여기서, 붙여넣기는 어디서나</title>
+  <meta name="description" content="복사한 글과 파일을 단축키 하나로 내 다른 컴퓨터와 친구에게. 맥과 윈도우를 잇는 유니버셜 클립보드." />
+  <link rel="canonical" href="https://www.futurenote.store/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="clipmate" />
+  <meta property="og:url" content="https://www.futurenote.store/" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="clipmate: 복사는 여기서, 붙여넣기는 어디서나" />
   <meta property="og:description" content="맥과 윈도우를 잇는 유니버셜 클립보드." />
-  <meta property="og:image" content="assets/og.jpg" />
+  <meta property="og:image" content="https://www.futurenote.store/assets/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
 
@@ -217,6 +222,12 @@
     /* ---------- Footer ---------- */
     .footer { border-top: 1px solid var(--line); padding-block: 32px; font-size: 0.8125rem; color: var(--muted); }
     .footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; align-items: center; }
+    .footer .biz { flex-basis: 100%; padding-top: 16px; border-top: 1px solid var(--line); line-height: 1.7; font-size: 0.75rem; }
+    .footer .biz p { margin: 0; }
+    .footer .biz i { font-style: normal; opacity: 0.45; margin-inline: 4px; }
+    .footer .biz a { color: inherit; text-decoration: none; }
+    .footer .biz a:hover { text-decoration: underline; }
+    .footer .biz__links { margin-block: 6px !important; }
 
     /* ---------- Reveals: visible without JS ---------- */
     .js [data-reveal] {
@@ -235,7 +246,7 @@
 <body>
   <header class="header">
     <div class="wrap">
-      <a class="brand" href="#top" data-link aria-label="Uniclip, 맨 위로">
+      <a class="brand" href="#top" data-link aria-label="clipmate, 맨 위로">
         <img src="assets/logo-mark.png" alt="" width="24" height="24" />
         <span data-text="brand.name"></span>
       </a>
@@ -298,7 +309,7 @@
           <p class="eyebrow" data-reveal data-text="keys.eyebrow"></p>
           <h2 id="keys-title" class="h-section" data-reveal style="--i:1; margin-top:14px" data-html="keys.title"></h2>
           <p class="lead" data-reveal style="--i:2" data-text="keys.body"></p>
-          <div class="kbd" data-reveal style="--i:3" aria-label="단축키 Ctrl+C, Ctrl+V"><kbd>Ctrl</kbd><kbd>C</kbd><span aria-hidden="true">→</span><kbd>Ctrl</kbd><kbd>V</kbd></div>
+          <div class="kbd" data-reveal style="--i:3" aria-label="복사 Ctrl+C, 보내기 Ctrl+Alt+S"><kbd>Ctrl</kbd><kbd>C</kbd><span aria-hidden="true">→</span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>S</kbd></div>
         </div>
         <div class="frame keys" data-reveal style="--i:2">
           <img src="assets/keyboard.webp" alt="키보드의 키 하나를 누르자 파란 빛이 번지는 클로즈업" loading="lazy" decoding="async" width="1344" height="756" />
@@ -336,53 +347,64 @@
   <footer class="footer">
     <div class="wrap">
       <span class="brand" style="font-size:0.9375rem"><img src="assets/logo-mark.png" alt="" width="20" height="20" style="width:20px;height:20px" /><span data-text="brand.name"></span></span>
-      <span data-text="footer.note"></span>
       <a href="#top" data-link style="text-decoration:none">맨 위로 ↑</a>
+      <div class="biz">
+        <p>퓨처노트랩스 <i aria-hidden="true">|</i> 대표 김우석 <i aria-hidden="true">|</i> 사업자등록번호 470-10-03340</p>
+        <p>주소 부산광역시 해운대구 좌동순환로 433번길 30 <i aria-hidden="true">|</i> 이메일 <a href="mailto:futurenotelabs@gmail.com">futurenotelabs@gmail.com</a></p>
+        <p class="biz__links">
+          <a href="terms.html">이용약관</a> <i aria-hidden="true">·</i>
+          <a href="privacy.html"><b>개인정보처리방침</b></a> <i aria-hidden="true">·</i>
+          <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=4701003340" target="_blank" rel="noopener noreferrer">사업자정보확인</a>
+        </p>
+        <p>© 2026 Future Note Labs. All rights reserved.</p>
+      </div>
     </div>
   </footer>
 
   <script src="https://unpkg.com/lenis@1.3.11/dist/lenis.min.js"></script>
   <script>
   /* =================================================================
-     CONTENT: every word on the page. Uniclip is a placeholder name.
-     Claims are matched to clipmate v0.2.0: text + files, shortcuts, history picker, P2P over iroh
-     (encrypted QUIC between devices), friends joined by invite code,
-     clipboard checked every 0.4s. Re-check them when the app changes.
+     CONTENT: every word on the page.
+     Claims are matched to clipmate v0.3.0: text, files and folders; send by shortcut with a
+     confirm popup (Ctrl+C auto-send and auto-copy are off by default); saved history picker;
+     P2P over iroh (encrypted QUIC between devices); friends by Google email, 6-character
+     invite code with fingerprint check, or nearby search; password-manager copies skipped;
+     auto-update. Re-check them when the app changes.
      ================================================================= */
   const CONTENT = {
-    brand: { name: 'Uniclip', cta: '다운로드' },
+    brand: { name: 'clipmate', cta: '다운로드' },
     hero: {
       eyebrow: 'Universal clipboard · Mac & Windows',
       title: '복사는 여기서.<br>붙여넣기는 <span class="accent">어디서나</span>.',
-      sub: '노트북에서 복사한 것이, 다른 컴퓨터에 바로 있어요.',
-      line2: 'Ctrl+C 한 번이면,<br>벌써 <span class="accent">저쪽 화면</span>에.',
+      sub: '노트북에서 복사한 것을, 단축키 하나로 다른 컴퓨터에.',
+      line2: '복사하고 단축키 한 번이면,<br>벌써 <span class="accent">저쪽 화면</span>에.',
     },
     how: {
       eyebrow: '작동 방식',
       title: '한 기기에서 복사.<br>다른 기기에서 붙여넣기.',
-      body: '초대 코드로 연결한 컴퓨터끼리 클립보드를 나눠 써요. 내 컴퓨터끼리도, 친구의 컴퓨터와도. 메신저로 나에게 보내기는 이제 그만.',
+      body: '구글 계정 이메일이나 초대 코드로 연결한 컴퓨터끼리 클립보드를 나눠 써요. 내 컴퓨터끼리도, 친구의 컴퓨터와도. 같은 와이파이라면 근처 찾기로 바로 찾을 수도 있어요.',
     },
     keys: {
       eyebrow: '익숙한 그대로',
-      title: '새로 배울 건<br>없어요.',
-      body: '평소처럼 복사하고 붙여넣으면 끝. 창을 닫아도 메뉴바·트레이에서 조용히 계속 일해요.',
+      title: '새로 배울 건<br>단축키 하나.',
+      body: '평소처럼 복사하고, ⌘⌥S(윈도우 Ctrl+Alt+S)만 누르면 끝. 복사만 해도 자동으로 보내고 싶다면 설정에서 켜면 돼요. 창을 닫아도 메뉴바·트레이에서 조용히 계속 일해요.',
     },
     features: {
       eyebrow: '기능',
       title: '작은 클립보드에<br>필요한 건 다 담았어요.',
       tiles: [
-        { span: 'span-4', img: 'sync', eyebrow: '실시간 동기화', title: '모든 컴퓨터가 하나의 클립보드로.', body: '맥에서 복사하면 친구의 윈도우 PC에도 바로. 공유를 잠깐 끄고 싶을 땐 스위치 하나면 돼요.', alt: '노트북 두 대와 모니터 한 대가 파란 빛줄기로 연결된 모습' },
-        { span: 'span-2', img: 'history', eyebrow: '클립보드 기록', title: '아까 복사한 것도 다시.', body: '⌘⌥V(윈도우 Ctrl+Alt+V)를 누르면 유리처럼 떠오르는 목록. 키보드나 마우스로 고르면 바로 복사돼요.', alt: '유리 카드 여러 장이 층층이 쌓인 모습' },
-        { span: 'span-3', img: 'secure', dark: true, eyebrow: '종단 간 암호화', title: '주고받는 기기만 읽을 수 있어요.', body: '초대 코드로 연결한 친구끼리만, 암호화된 연결로 직접 주고받아요. 중간에 거치는 서버도 내용을 볼 수 없어요.', alt: '유리 구 안에 자물쇠가 달린 카드가 들어 있는 모습' },
-        { span: 'span-3', img: 'speed', dark: true, eyebrow: '단축키 보내기', title: '키 하나로 바로 보내기.', body: '⌘⌥S(윈도우 Ctrl+Alt+S)를 누르면 지금 복사한 글이나 파일이 친구에게 출발해요. 단축키는 원하는 대로 바꿀 수 있어요.', alt: '유리 카드가 파란 빛 꼬리를 남기며 빠르게 날아가는 모습' },
-        { span: 'span-6', img: 'glass-macro', wide: true, eyebrow: '파일 전송', title: '글자도, 파일도.', body: '파일을 창에 끌어다 놓거나, Finder·탐색기에서 우클릭 → 「clipmate로 보내기」. 친구의 다운로드 폴더에 바로 도착해요. 한글도 그대로.', alt: '유리 카드 모서리에 빛이 맺힌 확대 사진' },
+        { span: 'span-4', img: 'sync', eyebrow: '실시간 동기화', title: '모든 컴퓨터가 하나의 클립보드로.', body: '단축키나 「지금 클립보드 보내기」로 맥에서 친구의 윈도우 PC까지. 받은 글을 바로 클립보드에 넣을지, 복사만 해도 자동으로 보낼지는 설정에서 골라요.', alt: '노트북 두 대와 모니터 한 대가 파란 빛줄기로 연결된 모습' },
+        { span: 'span-2', img: 'history', eyebrow: '클립보드 기록', title: '아까 복사한 것도 다시.', body: '⌘⌥V(윈도우 Ctrl+Alt+V)를 누르면 유리처럼 떠오르는 목록. 앱을 껐다 켜도 기록이 남고, 고르면 바로 복사돼요.', alt: '유리 카드 여러 장이 층층이 쌓인 모습' },
+        { span: 'span-3', img: 'secure', dark: true, eyebrow: '종단 간 암호화', title: '주고받는 기기만 읽을 수 있어요.', body: '연결한 친구끼리만, 암호화된 연결로 직접 주고받아요. 중간에 거치는 서버도 내용을 볼 수 없고, 비밀번호 관리자에서 복사한 내용은 기록하지도 보내지도 않아요.', alt: '유리 구 안에 자물쇠가 달린 카드가 들어 있는 모습' },
+        { span: 'span-3', img: 'speed', dark: true, eyebrow: '단축키 보내기', title: '키 하나로 바로 보내기.', body: '⌘⌥S(윈도우 Ctrl+Alt+S)를 누르면 보낼 내용을 잠깐 보여 준 뒤 친구에게 출발해요. 잘못 눌렀다면 Esc로 취소. 단축키는 원하는 대로 바꿀 수 있어요.', alt: '유리 카드가 파란 빛 꼬리를 남기며 빠르게 날아가는 모습' },
+        { span: 'span-6', img: 'glass-macro', wide: true, eyebrow: '파일 전송', title: '글자도, 파일도, 폴더도.', body: '파일이나 폴더를 창에 끌어다 놓거나, Finder·탐색기에서 우클릭 → 「clipmate로 보내기」. 친구의 다운로드/clipmate 폴더에 압축 없이 그대로 도착해요. 한글 이름도 그대로.', alt: '유리 카드 모서리에 빛이 맺힌 확대 사진' },
       ],
     },
     download: {
       eyebrow: '지금 받기',
       title: '맥과 윈도우에서<br>바로 써 보세요.',
-      body: '쓰는 컴퓨터마다 설치하고, 초대 코드로 서로 연결하세요.',
-      note: '무료 · 맥 (Apple 칩 · 인텔) · 윈도우 10 이상',
+      body: '쓰는 컴퓨터마다 설치하고, 구글 계정이나 초대 코드로 서로 연결하세요.',
+      note: '무료 · 자동 업데이트 · 맥 (Apple 칩 · 인텔) · 윈도우 10 이상',
       /* Installers live in a separate public repo (the code repo stays private).
          "latest/download/<fixed name>" always serves the newest release. */
       page: 'https://github.com/bluemin2289-max/clipmate-releases/releases/latest',
@@ -413,7 +435,7 @@
         },
       },
     },
-    footer: { note: '© 2026 Uniclip · 이미지는 컨셉용으로 생성했어요' },
+    footer: { note: '© 2026 Future Note Labs. All rights reserved.' },
   };
 
   /* ---------- Fill the page from CONTENT ---------- */
